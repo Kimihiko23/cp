@@ -117,7 +117,7 @@ void read()
         cin >> a[i];
     }
     int ans = 1e18;
-    int l = 1, r = 1e18;
+    int l = 1, r = 2e9;
     // cout << check(4) << "\n";
     while(l <= r)
     {

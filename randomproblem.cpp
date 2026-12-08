@@ -58,7 +58,7 @@ tantei wa mou shindeiru
 @@@@@@@@@@@@@@@@@@@@@@@@%----------------=====:.........  .       .... ........===++++*******############*=*%@@@@@@
 @@@@@@@@@@@@@@@@@@@@@@@@*---------------=====+=........ ...       ...::. .....=++++**+=******#############+:%@@@@@@
 @@@@@@@@@@@@@@@@@@@@@@@%--------------======+=. .... ..::..        .:::::.   =+******+++**#***######*#####*=#@@@@@@
-
+                                                                               
 */
 #include <bits/stdc++.h>
 #define int long long
@@ -68,15 +68,15 @@ tantei wa mou shindeiru
 #define se second
 #define siesta main
 using namespace std;
-#define name "cuuho"
+#define name "input"
 const int MOD1 = 1000020409;
 const int MOD = 1e9 + 7;
-const int N = 2e5 + 23;
-const int INF = 1e18;
+const int N = 1e5 + 23;
+const int INF = 0x3f3f3f3f3f3f3f3f;
 const int NINF = -1e18;
 mt19937 rng(chrono::steady_clock::now().time_since_epoch().count());
 
-int rand(int l, int r)
+int rand(int l, int r) 
 {
     return uniform_int_distribution<int>(l, r)(rng);
 }
@@ -85,95 +85,44 @@ int flor(int a, int b)
     return a / b - (a % b && (a ^ b) < 0);
 }
 vector<int> dx{0, 0, 1, -1}, dy{-1, 1, 0, 0};
-int n, m, k, q;
-vector<pair<int, int>> g[N];
-priority_queue<pair<int, pair<int, int>>, vector<pair<int, pair<int, int>>>, greater<pair<int, pair<int, int>>> > pq;
-pair<int, int> dis[N];
-void dijkstra()
+int n, a[N];
+int ans = 1e18;
+void recu(int i, int sum1, int sum2)
 {
-    while(!pq.empty())
+    if(i > n)
     {
-        int u = pq.top().se.fi;
-        int idf = pq.top().se.se;
-        int w = pq.top().fi;
-        pq.pop();
-        if(w > dis[u].fi)
-            continue;
-        for(auto i : g[u])
-        {
-            int v = i.fi;
-            int ww = i.se;
-            if(dis[v].fi > ww + w)
-            {
-                dis[v].fi = ww + w;
-                dis[v].se = idf;
-                pq.push({dis[v].fi, {v, idf}});
-            }
-            else
-            if(dis[v].fi == ww + w)
-            {
-                if(dis[v].se > idf)
-                {
-                    dis[v].se = idf;
-                    pq.push({dis[v].fi, {v, idf}});
-                }
-                // dis[v].se = min(dis[v].se, idf);
-                // pq.push({dis[v].fi, {v, dis[v].se}});
-            }
-        }
+        ans = min(ans, abs(sum1 - sum2));
+        return;
     }
+    recu(i + 1, sum1 + a[i], sum2);
+    recu(i + 1, sum1, sum2 + a[i]);
 }
 void read()
 {
-    cin >> n >> m >> k >> q;
-    int x;
+    cin >> n;
     for(int i = 1; i <= n; i++)
     {
-        dis[i].fi = 1e18;
-    }
-    for(int i = 1; i <= k; i++)
-    {
-        cin >> x;
-        dis[x].fi = 0;
-        dis[x].se = x;
-        pq.push({0, {x, x}});
-    }
-    int u, v, w;
-    for(int i = 1; i <= m; i++)
-    {
-        cin >> u >> v >> w;
-//        g[u].pb({v, w});
-        g[v].pb({u, w});
+        cin >> a[i];
     }
 }
 void solve()
 {
-    dijkstra();
-    int x;
-    while(q--)
-    {
-        cin >> x;
-        if(dis[x].fi != 1e18)
-        {
-            cout << dis[x].fi << " " << dis[x].se << "\n";;
-        }
-        else
-            cout << -1 << " " << -1 << "\n";
-    }
+    recu(1, 0, 0);
+    cout << ans;
 }
 siesta()
 {
     ios::sync_with_stdio(false);
     cin.tie(0);
     cout.tie(0);
-    if (fopen("input.txt","r"))
+    if (fopen("input.txt","r")) 
     {
         freopen("input.txt","r",stdin);
         freopen("output.txt","w",stdout);
     }
-//    freopen(name ".inp", "r", stdin);
-//    freopen(name ".out", "w", stdout);
-
+    // freopen(name ".inp", "r", stdin);
+    // freopen(name ".out", "w", stdout);
+    
     read();
     solve();
-}
+} 

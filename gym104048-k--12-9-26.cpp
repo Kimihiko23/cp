@@ -108,15 +108,36 @@ int f(int l, int r, int ty)
 }
 int ovlap[20][20];
 bool dead[20];
-bool check(string par, string child)
+bool check(int idpar, int idchild)
 {
+    int lenp = (int)a[idpar].size() - 1;
+    int lenc = (int)a[idchild].size() - 1;
+    if (lenp < lenc) return false;
 
+    int target = f(1, lenc, idchild);
+    for (int i = 1; i + lenc - 1 <= lenp; i++)
+    {
+        if (f(i, i + lenc - 1, idpar) == target) return true;
+    }
+    return false;
+}
+int calovl(int fir, int sec)
+{
+    int len1 = (int)a[fir].size() - 1;
+    int len2 = (int)a[sec].size() - 1;
+    int res = 0;
+    for (int i = 1; i <= min(len1, len2); i++)
+    {
+        if (f(len1 - i + 1, len1, fir) == f(1, i, sec)) res = i;
+    }
+    return res;
 }
 void read()
 {
     cin >> n;
     for(int i = 1; i <= n; i++)
     {
+        p1[i][0] = p2[i][0] = 1;
         cin >> a[i];
         a[i] = " " + a[i];
         for(int j = 1; j < a[i].size(); j++)
@@ -127,10 +148,59 @@ void read()
             pre2[i][j] = add(mul(pre2[i][j - 1], base, MOD), a[i][j], MOD);
         }
     }
+    for(int i = 1; i <= n; i++)
+    {
+        if(dead[i]) continue;
+        for(int j = 1; j <= n; j++)
+        {
+            if(i == j) continue;
+            if(check(i, j))
+            {
+                dead[j] = true;
+            }
+        }
+    }
 }
 void solve()
 {
-    
+    vector<string> alive;
+    for(int i = 1; i <= n; i++)
+    {
+        if(!dead[i]) alive.pb(a[i].substr(1));
+    }
+    n = (int)alive.size();
+    for(int i = 1; i <= n; i++)
+    {
+        a[i] = " " + alive[i - 1];
+        for(int j = 1; j < a[i].size(); j++)
+        {
+            p1[i][j] = mul(p1[i][j - 1], base, MOD1);
+            p2[i][j] = mul(p2[i][j - 1], base, MOD);
+            pre1[i][j] = add(mul(pre1[i][j - 1], base, MOD1), a[i][j], MOD1);
+            pre2[i][j] = add(mul(pre2[i][j - 1], base, MOD), a[i][j], MOD);
+        }
+    }
+    for(int i = 1; i <= n; i++)
+    {
+        for(int j = 1; j <= n; j++)
+        {
+            if(i == j) continue;
+            ovlap[i][j] = calovl(i, j);
+        }
+    }
+    int sum = 0;
+    for (int i = 1; i <= n; i++) sum += (int)a[i].size() - 1;
+
+    vector<int> p(n);
+    iota(p.begin(), p.end(), 1);
+    int best = 0;
+    do {
+        int cur = 0;
+        for (int i = 0; i + 1 < n; i++) cur += ovlap[p[i]][p[i + 1]];
+        best = max(best, cur);
+    } while (next_permutation(p.begin(), p.end()));
+
+    cout << sum - best << "\n";
 }
 siesta()
 {

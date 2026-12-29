@@ -68,7 +68,7 @@ tantei wa mou shindeiru
 #define se second
 #define siesta main
 using namespace std;
-#define name "input"
+#define name "NGUYENLIEU"
 const int MOD1 = 1000020409;
 const int MOD = 1e9 + 7;
 const int N = 1e5 + 23;
@@ -85,30 +85,36 @@ int flor(int a, int b)
     return a / b - (a % b && (a ^ b) < 0);
 }
 vector<int> dx{0, 0, 1, -1}, dy{-1, 1, 0, 0};
-int n, a[N];
-int ans = 1e18;
-void recu(int i, int sum1, int sum2)
-{
-    if(i > n)
-    {
-        ans = min(ans, abs(sum1 - sum2));
-        return;
-    }
-    recu(i + 1, sum1 + a[i], sum2);
-    recu(i + 1, sum1, sum2 + a[i]);
-}
+int n, m, a[205], b[205], c[205], f[N];
 void read()
 {
-    cin >> n;
-    for(int i = 1; i <= n; i++)
+    cin >> n >> m;
+    for (int i = 1; i <= n; ++i)
     {
-        cin >> a[i];
+        cin >> a[i] >> b[i] >> c[i];
     }
 }
 void solve()
 {
-    recu(1, 0, 0);
-    cout << ans;
+    for (int j = 1; j <= m; ++j)
+    {
+        f[j] = INF;
+    }
+    f[0] = 0;
+    for (int i = 1; i <= n; ++i)
+    {
+        for (int k = 1; k <= c[i]; ++k)
+        {
+            for (int j = m; j >= 0; --j)
+            {
+                if (f[j] == INF) continue;
+                int nj = min(m, j + a[i]);
+                if (f[j] + b[i] < f[nj]) f[nj] = f[j] + b[i];
+            }
+        }
+    }
+    if (f[m] == INF) cout << -1 << '\n';
+    else cout << f[m] << '\n';
 }
 siesta()
 {
@@ -125,4 +131,4 @@ siesta()
     
     read();
     solve();
-} 
+}
